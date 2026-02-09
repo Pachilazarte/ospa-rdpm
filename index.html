@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>OSPA | Registro de Prestaciones Médicas</title>
+      <link rel="icon" type="image/png" href="Logo.png" sizes="32x32">
+
+
+  <style>
+    :root{
+      --brand-primario:   #2F5D50;
+      --brand-secundario: #5E8F7B;
+      --brand-fondo:      #EAF5EF;
+      --brand-neutro:     #121212;
+      --blanco: #FFFFFF;
+      --borde: rgba(18,18,18,.14);
+      --sombra: 0 10px 30px rgba(0,0,0,.06);
+      --radius: 14px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--brand-fondo);
+      color: var(--brand-neutro);
+    }
+
+    .wrap{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      gap:18px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.72);
+      border: 1px solid var(--borde);
+      box-shadow: var(--sombra);
+      backdrop-filter: blur(6px);
+      margin-bottom: 18px;
+    }
+
+    .logo{
+      max-width: 170px;
+      height: auto;
+      object-fit: contain;
+      display:block;
+    }
+
+    .titlebox h1{
+      margin:0;
+      font-size: 20px;
+      color: var(--brand-primario);
+      line-height: 1.15;
+    }
+    .titlebox p{
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: rgba(18,18,18,.72);
+    }
+
+    .card{
+      background: var(--blanco);
+      border: 1px solid var(--borde);
+      border-radius: var(--radius);
+      box-shadow: var(--sombra);
+      padding: 22px;
+    }
+
+    .section{
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(18,18,18,.18);
+    }
+    .section:first-child{
+      margin-top:0;
+      padding-top:0;
+      border-top:none;
+    }
+
+    .section-title{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--brand-primario);
+    }
+    .section-title:before{
+      content:"";
+      width: 10px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--brand-secundario);
+      display:inline-block;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    label{
+      display:block;
+      font-size: 12px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: rgba(18,18,18,.86);
+    }
+
+    input, select, textarea{
+      width:100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(18,18,18,.18);
+      background: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(47,93,80,.45);
+      box-shadow: 0 0 0 4px rgba(94,143,123,.18);
+    }
+
+    textarea{ min-height: 92px; resize: vertical; }
+
+    .row-actions{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top: 18px;
+      align-items:center;
+    }
+
+    button{
+      appearance:none;
+      border:none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor:pointer;
+      background: var(--brand-primario);
+      color: #fff;
+      transition: transform .05s ease, opacity .15s ease;
+    }
+    button:hover{ opacity:.92; }
+    button:active{ transform: translateY(1px); }
+
+    .btn-ghost{
+      background: transparent;
+      color: var(--brand-primario);
+      border: 1px solid rgba(47,93,80,.35);
+    }
+
+    .btn-small{
+      padding: 8px 14px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .status{
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(18,18,18,.75);
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(18,18,18,.10);
+      background: rgba(255,255,255,.70);
+      min-width: 260px;
+      flex: 1;
+    }
+
+    .note{
+      margin-top: 14px;
+      font-size: 12px;
+      color: rgba(18,18,18,.66);
+      line-height: 1.35;
+    }
+
+    .small{
+      font-size: 12px;
+      color: rgba(18,18,18,.70);
+    }
+
+    .hidden{ display: none !important; }
+
+    .enfermeros-list{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 10px;
+      background: var(--brand-fondo);
+      border-radius: 10px;
+      min-height: 40px;
+    }
+
+    .enfermero-tag{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--brand-primario);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .enfermero-tag .remove{
+      cursor: pointer;
+      font-weight: bold;
+      margin-left: 4px;
+      opacity: 0.8;
+    }
+    .enfermero-tag .remove:hover{ opacity: 1; }
+
+    .conditional-field{
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <div class="topbar" style="background: #fff; justify-content: space-between; gap: 10px;">
+      <div class="titlebox" style="text-align: center; flex: 1;">
+        <h1 style="font-size: 20px; color: var(--brand-primario); margin: 0;">Registro de Prestaciones Médicas</h1>
+        <p style="font-size: 11px; margin: 2px 0 0;">Gestión de Auditoría OSPA</p>
+      </div>
+
+<img
+  class="logo"
+  src="Logo.png" 
+  alt="Logo Institucional"
+  style="max-width: 120px; background: #fff; padding: 5px; border-radius: 8px;"
+  onerror="this.style.display='none';"
+/>    
+
+      <div id="logoError" class="small" style="display:none; position: absolute; bottom: -20px;">
+        Error al cargar logos.
+      </div>
+    </div>
+
+    <div class="card">
+
+      <!-- ===================== RESPONSABLE DE CARGA ===================== -->
+      <div class="section">
+        <div class="section-title">Responsable de carga</div>
+
+        <div class="grid">
+          <div>
+            <label>Tipo de responsable</label>
+            <select id="tipo_responsable" onchange="toggleDetalleResponsable()">
+              <option value=""></option>
+              <option value="Administrativo">Administrativo</option>
+              <option value="Secretario">Secretario/a</option>
+            </select>
+          </div>
+
+          <div id="detalle_responsable_container" class="hidden">
+            <label>Nombre del responsable</label>
+            <input id="detalle_responsable" type="text" placeholder="Nombre completo de quien carga" />
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== DATOS DE LA PRESTACIÓN ===================== -->
+      <div class="section">
+        <div class="section-title">Datos de la prestación</div>
+
+        <div class="grid">
+          <div>
+            <label>Fecha y hora de carga (automático)</label>
+            <input id="ts" type="text" readonly />
+          </div>
+
+          <div>
+            <label>Fecha de atención</label>
+            <input id="fecha_atencion" type="date" required />
+          </div>
+
+          <div>
+            <label>Hora de atención</label>
+            <input id="hora_atencion" type="time" required />
+          </div>
+
+          <div>
+            <label>Día</label>
+            <select id="dia">
+              <option value=""></option>
+              <option>Lunes</option><option>Martes</option><option>Miércoles</option>
+              <option>Jueves</option><option>Viernes</option><option>Sábado</option><option>Domingo</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Tipo de atención / Sucursal</label>
+            <select id="tipo_atencion" onchange="toggleDetalleTipoAtencion()">
+              <option value=""></option>
+              <option value="Yrigoyen - Guardia">Yrigoyen - Guardia</option>
+              <option value="Pichanal - Guardia">Pichanal - Guardia</option>
+              <option value="Oran - Guardia">Orán - Guardia</option>
+              <option value="Yrigoyen - Internación">Yrigoyen - Internación</option>
+              <option value="Consultorio Interno">Consultorio Interno</option>
+              <option value="Consultorio Externo">Consultorio Externo</option>
+              <option value="Operacion">Operación (especificar)</option>
+              <option value="Otra Prestacion">Otra Prestación (especificar)</option>
+            </select>
+          </div>
+
+          <div id="detalle_tipo_atencion_container" class="hidden">
+            <label>Detalle de Operación / Otra Prestación</label>
+            <input id="detalle_tipo_atencion" type="text" placeholder="Especifique el detalle..." />
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== MÉDICO TRATANTE ===================== -->
+      <div class="section">
+        <div class="section-title">Médico tratante</div>
+
+        <div class="grid">
+          <div>
+            <label>Médico (desplegable)</label>
+            <select id="medico_tratante" required>
+              <option value=""></option>
+              <option>LOZANO MUÑOZ MARIA E</option>
+              <option>HURTADO MARCELO SAMUEL</option>
+              <option>BLANCO JUAN SIMON</option>
+              <option>COLQUE JAZMIN ANGELES</option>
+              <option>FLORES ZOILA MONICA</option>
+              <option>PEÑA ROXANA SOLEDAD</option>
+              <option>SORIA BRZEZINSKI GERALDINE ANDREA</option>
+              <option>CASTRO SANTIAGO MISAEL</option>
+              <option>RODRIGUEZ JOSE LUIS</option>
+              <option>ROMERO RICARDO JOEL</option>
+              <option>LIQUIN HIPOLITO</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Descripción de atención / perfil (breve)</label>
+            <input id="perfil_atencion" type="text" placeholder="Ej: guardia, consultorio, referente, etc." />
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== ENFERMEROS ===================== -->
+      <div class="section">
+        <div class="section-title">Enfermero/s</div>
+
+        <div class="grid">
+          <div>
+            <label>Seleccionar enfermero</label>
+            <select id="enfermero_selector">
+              <option value=""></option>
+              <option>Zalazar Alejandrino</option>
+              <option>Alejandro Tastaca</option>
+              <option>Irineo Condori</option>
+              <option>Loren Aolivera</option>
+              <option>Rosalia Flores</option>
+              <option>Maurel Reyes</option>
+              <option>Viviana Ramires</option>
+              <option>Sebastián Segundo</option>
+              <option>Berta Castillo</option>
+              <option>Laura María</option>
+              <option value="__otro__">Otro (escribir nombre)</option>
+            </select>
+          </div>
+
+          <div id="enfermero_otro_container" class="hidden">
+            <label>Nombre del enfermero</label>
+            <input id="enfermero_otro" type="text" placeholder="Escriba el nombre..." />
+          </div>
+
+          <div style="display: flex; align-items: flex-end;">
+            <button type="button" class="btn-small" onclick="agregarEnfermero()">+ Agregar enfermero</button>
+          </div>
+        </div>
+
+        <div class="enfermeros-list" id="enfermeros_list">
+          <span class="small" id="enfermeros_placeholder">No hay enfermeros agregados</span>
+        </div>
+      </div>
+
+      <!-- ===================== PACIENTE ===================== -->
+      <div class="section">
+        <div class="section-title">Paciente</div>
+
+        <div class="grid">
+          <div>
+            <label>DNI</label>
+            <input id="dni" type="number" inputmode="numeric" />
+          </div>
+
+          <div>
+            <label>Paciente</label>
+            <input id="paciente" type="text" />
+          </div>
+
+          <div>
+            <label>Patología</label>
+            <input id="patologia" type="text" />
+          </div>
+
+          <div>
+            <label>Celular</label>
+            <input id="celular" type="tel" />
+          </div>
+
+          <div>
+            <label>Medicamento recetado</label>
+            <select id="medicamento_recetado" onchange="toggleDetalleMedicamento()">
+              <option value=""></option>
+              <option value="NO">NO</option>
+              <option value="SI">SI</option>
+            </select>
+          </div>
+
+          <div id="detalle_medicamento_container" class="hidden">
+            <label>Detalle del medicamento</label>
+            <input id="detalle_medicamento" type="text" placeholder="Describa el medicamento recetado..." />
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== CONTROL ADMINISTRATIVO ===================== -->
+      <div class="section">
+        <div class="section-title">Control administrativo</div>
+
+        <div class="grid">
+          <div>
+            <label>Orden presentada</label>
+            <select id="orden_presentada">
+              <option value=""></option>
+              <option>SI</option>
+              <option>NO</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Orden pagada</label>
+            <select id="orden_pagada">
+              <option value=""></option>
+              <option>SI</option>
+              <option>NO</option>
+            </select>
+          </div>
+
+          <div>
+            <label>N° Orden / Comprobante (si aplica)</label>
+            <input id="nro_orden" type="text" placeholder="Ej: OP-000123 / TAD / Recibo" />
+          </div>
+
+          <div>
+            <label>Importe (si aplica)</label>
+            <input id="importe" type="text" placeholder="Ej: 198000" />
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== OBSERVACIONES ===================== -->
+      <div class="section">
+        <div class="section-title">Observaciones</div>
+        <textarea id="observaciones" placeholder="Observaciones médicas/administrativas/auditoría (duplicados, fuera de horario, falta de orden, etc.)"></textarea>
+      </div>
+
+      <!-- ===================== ACCIONES ===================== -->
+      <div class="row-actions">
+        <button type="button" onclick="enviarRegistro()">Guardar registro</button>
+        <button type="button" class="btn-ghost" onclick="limpiarFormulario()">Limpiar</button>
+        <div class="status" id="statusBox">Listo para cargar.</div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+    /* =========================================================
+       CONFIG: WEB APP URL
+       ========================================================= */
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw_JHMR0npwxVZhRtffaRXVhg7v0HmiY9Mw1KT5OHdy3FEpq45eHD27JUxH5iq0NRya7Q/exec";
+
+    /* =========================================================
+       VARIABLES GLOBALES
+       ========================================================= */
+    let enfermerosSeleccionados = [];
+
+    /* =========================================================
+       INIT: Timestamp de carga
+       ========================================================= */
+    function isoNowLocal(){
+      const d = new Date();
+      return d.toLocaleString('sv-SE'); 
+    }
+    document.getElementById("ts").value = isoNowLocal();
+
+    /* =========================================================
+       HELPERS
+       ========================================================= */
+    function setStatus(msg){
+      document.getElementById("statusBox").textContent = msg;
+    }
+
+    function val(id){ return (document.getElementById(id).value || "").trim(); }
+
+    /* =========================================================
+       TOGGLE FUNCIONES CONDICIONALES
+       ========================================================= */
+    function toggleDetalleResponsable(){
+      const tipo = val("tipo_responsable");
+      const container = document.getElementById("detalle_responsable_container");
+      if(tipo === "Administrativo" || tipo === "Secretario"){
+        container.classList.remove("hidden");
+      } else {
+        container.classList.add("hidden");
+        document.getElementById("detalle_responsable").value = "";
+      }
+    }
+
+    function toggleDetalleTipoAtencion(){
+      const tipo = val("tipo_atencion");
+      const container = document.getElementById("detalle_tipo_atencion_container");
+      if(tipo === "Operacion" || tipo === "Otra Prestacion"){
+        container.classList.remove("hidden");
+      } else {
+        container.classList.add("hidden");
+        document.getElementById("detalle_tipo_atencion").value = "";
+      }
+    }
+
+    function toggleDetalleMedicamento(){
+      const med = val("medicamento_recetado");
+      const container = document.getElementById("detalle_medicamento_container");
+      if(med === "SI"){
+        container.classList.remove("hidden");
+      } else {
+        container.classList.add("hidden");
+        document.getElementById("detalle_medicamento").value = "";
+      }
+    }
+
+    /* =========================================================
+       ENFERMEROS - GESTIÓN
+       ========================================================= */
+    document.getElementById("enfermero_selector").addEventListener("change", function(){
+      const container = document.getElementById("enfermero_otro_container");
+      if(this.value === "__otro__"){
+        container.classList.remove("hidden");
+      } else {
+        container.classList.add("hidden");
+        document.getElementById("enfermero_otro").value = "";
+      }
+    });
+
+    function agregarEnfermero(){
+      const selector = document.getElementById("enfermero_selector");
+      const otroInput = document.getElementById("enfermero_otro");
+      let nombre = "";
+
+      if(selector.value === "__otro__"){
+        nombre = otroInput.value.trim();
+        if(!nombre){
+          setStatus("⚠️ Escriba el nombre del enfermero.");
+          return;
+        }
+      } else if(selector.value){
+        nombre = selector.value;
+      } else {
+        setStatus("⚠️ Seleccione un enfermero.");
+        return;
+      }
+
+      // Verificar duplicados
+      if(enfermerosSeleccionados.includes(nombre)){
+        setStatus("⚠️ Este enfermero ya fue agregado.");
+        return;
+      }
+
+      enfermerosSeleccionados.push(nombre);
+      renderEnfermeros();
+      
+      // Limpiar selección
+      selector.value = "";
+      otroInput.value = "";
+      document.getElementById("enfermero_otro_container").classList.add("hidden");
+      setStatus("✓ Enfermero agregado.");
+    }
+
+    function removerEnfermero(index){
+      enfermerosSeleccionados.splice(index, 1);
+      renderEnfermeros();
+    }
+
+    function renderEnfermeros(){
+      const container = document.getElementById("enfermeros_list");
+      const placeholder = document.getElementById("enfermeros_placeholder");
+
+      if(enfermerosSeleccionados.length === 0){
+        container.innerHTML = '<span class="small" id="enfermeros_placeholder">No hay enfermeros agregados</span>';
+        return;
+      }
+
+      container.innerHTML = enfermerosSeleccionados.map((nombre, idx) => 
+        `<span class="enfermero-tag">${nombre}<span class="remove" onclick="removerEnfermero(${idx})">✕</span></span>`
+      ).join("");
+    }
+
+    function getEnfermerosString(){
+      // Devuelve todos los enfermeros separados por guión
+      return enfermerosSeleccionados.join(" - ");
+    }
+
+    /* =========================================================
+       OBTENER VALORES COMPUESTOS
+       ========================================================= */
+    function getResponsable(){
+      const tipo = val("tipo_responsable");
+      const nombre = val("detalle_responsable");
+      if(!tipo) return "";
+      if(!nombre) return tipo;
+      return tipo + " - " + nombre;
+    }
+
+    function getTipoAtencion(){
+      const tipo = val("tipo_atencion");
+      const detalle = val("detalle_tipo_atencion");
+      if(tipo === "Operacion" || tipo === "Otra Prestacion"){
+        if(detalle){
+          return tipo + " - " + detalle;
+        }
+      }
+      return tipo;
+    }
+
+    function getMedicamentoRecetado(){
+      const med = val("medicamento_recetado");
+      if(med === "NO") return "NO";
+      if(med === "SI"){
+        const detalle = val("detalle_medicamento");
+        if(detalle){
+          return "SI - " + detalle;
+        }
+        return "SI";
+      }
+      return "";
+    }
+
+    /* =========================================================
+       LIMPIAR FORMULARIO
+       ========================================================= */
+    function limpiarFormulario(){
+      const ids = [
+        "tipo_responsable","detalle_responsable",
+        "fecha_atencion","hora_atencion","dia","tipo_atencion","detalle_tipo_atencion",
+        "medico_tratante","perfil_atencion",
+        "enfermero_selector","enfermero_otro",
+        "dni","paciente","patologia","celular",
+        "medicamento_recetado","detalle_medicamento",
+        "orden_presentada","orden_pagada","nro_orden","importe",
+        "observaciones"
+      ];
+      ids.forEach(i => {
+        const el = document.getElementById(i);
+        if(el) el.value = "";
+      });
+      
+      // Resetear enfermeros
+      enfermerosSeleccionados = [];
+      renderEnfermeros();
+      
+      // Ocultar campos condicionales
+      document.getElementById("detalle_responsable_container").classList.add("hidden");
+      document.getElementById("detalle_tipo_atencion_container").classList.add("hidden");
+      document.getElementById("detalle_medicamento_container").classList.add("hidden");
+      document.getElementById("enfermero_otro_container").classList.add("hidden");
+      
+      document.getElementById("ts").value = isoNowLocal();
+      setStatus("Listo para una nueva carga.");
+    }
+
+    /* =========================================================
+       ENVÍO: COMPATIBLE CON TU APPS SCRIPT
+       ========================================================= */
+    function enviarRegistro() {
+      // 1. Validaciones mínimas
+      if (!val("fecha_atencion")) { setStatus("⚠️ Falta: Fecha de atención."); return; }
+      if (!val("medico_tratante")){ setStatus("⚠️ Falta: Médico tratante."); return; }
+
+      // 2. Construcción de la fila con NUEVO ORDEN DE COLUMNAS
+      const fila = [
+        val("ts"),                    // A - Timestamp
+        getResponsable(),             // B - Responsable (tipo - nombre)
+        val("fecha_atencion"),        // C - Fecha de atención
+        val("hora_atencion"),         // D - Hora de atención
+        val("dia"),                   // E - Día
+        getTipoAtencion(),            // F - Tipo de atención / Sucursal (con detalle si aplica)
+        val("medico_tratante"),       // G - Médico tratante
+        val("perfil_atencion"),       // H - Perfil/descripción atención
+        getEnfermerosString(),        // I - Enfermeros (todos separados por -)
+        val("dni"),                   // J - DNI
+        val("paciente"),              // K - Paciente
+        val("patologia"),             // L - Patología
+        val("celular"),               // M - Celular
+        getMedicamentoRecetado(),     // N - Medicamento recetado (SI - detalle / NO)
+        val("orden_presentada"),      // O - Orden presentada
+        val("orden_pagada"),          // P - Orden pagada
+        val("nro_orden"),             // Q - N° Orden/Comprobante
+        val("importe"),               // R - Importe
+        val("observaciones")          // S - Observaciones
+      ];
+
+      const payload = {
+        nombreHoja: "respuestas", 
+        fila: fila
+      };
+
+      setStatus("⏳ Enviando...");
+
+      fetch(WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors", 
+        cache: "no-cache",
+        headers: {
+          "Content-Type": "text/plain"
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        setStatus("✅ ¡Guardado en la base de datos!..");
+        setTimeout(limpiarFormulario, 1000);
+      })
+      .catch((err) => {
+        console.error(err);
+        setStatus("❌ Error de red o permisos.");
+      });
+    }
+</script>
+
+</body>
+</html>
